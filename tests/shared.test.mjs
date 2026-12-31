@@ -74,3 +74,11 @@ test('empty original tank can be removed but stocked tanks cannot be deleted',()
  const orphan=structuredClone(next);delete orphan.vials[0].tankId;assert.equal(validInventory(orphan),false);
  next.tanks=[];assert.equal(validInventory(next),false);
 });
+
+test('box names validate tank, rack, position, and uniqueness independently of stocks',()=>{
+ const db=emptyInventory();db.tanks=[{id:'tank-1',name:'Main'},{id:'backup',name:'Backup',racks:2,boxes:3}];
+ db.boxNames=[{tankId:'tank-1',rack:1,box:1,name:'Working stocks'},{tankId:'backup',rack:1,box:1,name:'Working stocks'}];assert.equal(validInventory(db),true);
+ db.boxNames.push({...db.boxNames[0]});assert.equal(validInventory(db),false);db.boxNames.pop();
+ for(const bad of [{tankId:'missing'},{rack:3},{box:4},{name:'x'.repeat(81)},{name:'   '}]){const next=structuredClone(db);Object.assign(next.boxNames[1],bad);assert.equal(validInventory(next),false);}
+ delete db.boxNames;assert.equal(validInventory(db),true);
+});

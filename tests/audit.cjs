@@ -81,3 +81,10 @@ deletion.run("tankId='tank-2';deleteTankModal();db.vials.push({id:999,batch:'B02
 deletion.run("db.vials=[];tankId='tank-1';deleteTankModal()");deletion.el('#confirmdeletetank').onclick();eq(deletion.run('tankId'),'tank-2','Deleting original tank selects remaining tank');
 deletion.run('deleteTankModal()');ok(deletion.el('#dialog').innerHTML.includes('at least one tank'),'Keeps one tank in workspace');
 console.log('Passed tank-deletion confirmation, occupancy, undo, and fallback checks.');
+
+const namedBox=harness();
+namedBox.run("rack=4;box=7;document.querySelectorAll=s=>s==='[data-slot]'?[document.querySelector('#empty-slot')]:[]");namedBox.el('#empty-slot').dataset.slot='2';namedBox.run('bind()');namedBox.el('#empty-slot').onclick();eq(namedBox.run('view'),'box','Empty rack slot opens box directly');eq(namedBox.run('box'),2,'Correct empty box opens');eq(namedBox.run('here().length'),0,'Opening empty box creates no vial records');
+namedBox.run('nameBoxModal()');namedBox.fill({boxname:'Working stocks <A>'});namedBox.submit('boxnameform');eq(namedBox.run('boxName()'),'Working stocks <A>','Independent box name saved');ok(namedBox.run('boxView()').includes('Working stocks &lt;A&gt;'),'Name safely rendered');ok(namedBox.run('rackView()').includes('Working stocks &lt;A&gt;'),'Empty named box visible on rack');eq(namedBox.run("batch('B024').line"),'DEMO-A','Box naming preserves cell line');
+namedBox.run("db.tanks=[{id:'tank-1',name:'Main'},{id:'backup',name:'Backup'}];tankId='backup'");eq(namedBox.run('boxName()'),'','Same position in another tank has independent name');
+namedBox.run("tankId='tank-1';nameBoxModal()");namedBox.fill({boxname:''});namedBox.submit('boxnameform');eq(namedBox.run('boxLabel()'),'Box 2','Clearing name restores numbered label');namedBox.el('#undo').onclick();eq(namedBox.run('boxName()'),'Working stocks <A>','Undo restores box name');
+console.log('Passed empty-slot navigation and independent box naming checks.');
