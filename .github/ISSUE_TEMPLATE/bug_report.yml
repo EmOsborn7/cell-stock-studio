@@ -1,0 +1,31 @@
+name: Report a problem
+description: Tell us what went wrong in Cell Stock Studio.
+title: '[Bug] '
+body:
+  - type: markdown
+    attributes:
+      value: 'GitHub issues are public. Please use fictional examples and leave out private inventory, invitation codes, and member details.'
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include the steps you took, using fictional examples.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on a Mac, installed app on Windows, etc.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots can help. Please hide private lab information first.

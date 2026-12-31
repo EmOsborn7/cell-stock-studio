@@ -1,0 +1,25 @@
+name: Request a feature
+description: Suggest an improvement for Cell Stock Studio.
+title: '[Feature] '
+body:
+  - type: markdown
+    attributes:
+      value: 'GitHub issues are public. Please leave out private lab information.'
+  - type: textarea
+    id: request
+    attributes:
+      label: What would you like to do?
+      description: Describe the feature or improvement.
+    validations:
+      required: true
+  - type: textarea
+    id: benefit
+    attributes:
+      label: How would this help your workflow?
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Ideas or examples
+      description: Optional sketches, examples, or suggestions. Use fictional data.
