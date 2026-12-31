@@ -68,3 +68,16 @@ ok(tankQA.run('boxView()').includes('8 × 12 grid'),'Grid label matches layout')
 tankQA.run('addModal(false)');tankQA.fill({mode:'B024',addtankchoice:'tank-2',addrack:6,addbox:12,quantity:1,positions:'H12'});tankQA.submit('addform');ok(tankQA.el('#dialog').innerHTML.includes('H12'),'Custom position preview');tankQA.el('#commitadd').onclick();eq(tankQA.run('here()[0].pos'),95,'Custom placement persisted');
 tankQA.run('selected=new Set([95]);moveModal()');tankQA.fill({movetank:'tank-1',moverack:4,movebox:7,movepos:'I9'});tankQA.submit('moveform');tankQA.el('#commitmove').onclick();eq(tankQA.run('here().find(v=>v.pos===80).tankId'),'tank-1','Moves translate destination coordinates');
 console.log('Passed custom layout and rectangular-grid checks.');
+
+// Deleting tanks requires confirmation and never removes occupied storage.
+const deletion=harness();
+deletion.run("db=seed();db.tanks=[{id:'tank-1',name:'Main'},{id:'tank-2',name:'Backup'}];tankId='tank-1';deleteTankModal()");
+ok(deletion.el('#dialog').innerHTML.includes('Move or use these vials'),'Occupied tank cannot be deleted');
+deletion.run("tankId='tank-2';deleteTankModal()");ok(deletion.el('#dialog').innerHTML.includes('Are you sure'),'Empty tank asks for confirmation');
+eq(deletion.run('tanks().length'),2,'Opening confirmation does not delete');
+deletion.el('#confirmdeletetank').onclick();eq(deletion.run('tanks().length'),1,'Confirm removes empty tank');eq(deletion.run('db.vials.length'),40,'All vials retained');
+deletion.el('#undo').onclick();eq(deletion.run('tanks().length'),2,'Undo restores deleted tank');ok(deletion.run('db.logs[0].text').startsWith('Undid:'),'Undo remains in history');
+deletion.run("tankId='tank-2';deleteTankModal();db.vials.push({id:999,batch:'B024',tankId:'tank-2',rack:1,box:1,pos:0})");deletion.el('#confirmdeletetank').onclick();eq(deletion.run('tanks().length'),2,'Rechecks occupied tank at confirmation');
+deletion.run("db.vials=[];tankId='tank-1';deleteTankModal()");deletion.el('#confirmdeletetank').onclick();eq(deletion.run('tankId'),'tank-2','Deleting original tank selects remaining tank');
+deletion.run('deleteTankModal()');ok(deletion.el('#dialog').innerHTML.includes('at least one tank'),'Keeps one tank in workspace');
+console.log('Passed tank-deletion confirmation, occupancy, undo, and fallback checks.');

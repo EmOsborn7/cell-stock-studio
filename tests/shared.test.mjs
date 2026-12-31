@@ -62,3 +62,15 @@ test('custom tank layouts validate configured boundaries and protect old layouts
  db.vials[0].pos=96;assert.equal(validInventory(db),false);db.vials[0].pos=95;db.vials[0].rack=7;assert.equal(validInventory(db),false);
  db.vials[0].rack=6;const next=structuredClone(db);next.tanks[1].cols=13;next.logs.unshift({text:'Change layout',by:'Demo'});assert.throws(()=>attributeChange(next,db,user,'now'),/layouts/);
 });
+
+test('empty original tank can be removed but stocked tanks cannot be deleted',()=>{
+ const previous=emptyInventory();previous.tanks=[{id:'tank-1',name:'Main'},{id:'backup',name:'Backup'}];
+ previous.batches=[{id:'B001',line:'DEMO-A',p:'1',date:'2025-01-01',by:'Demo',color:'#b4dfca',quality:'Not yet assessed',notes:[],tests:[]}];
+ previous.vials=[{id:1,batch:'B001',tankId:'backup',rack:1,box:1,pos:0}];
+ const next=structuredClone(previous);next.tanks=next.tanks.filter(t=>t.id!=='tank-1');next.logs.unshift({text:'Deleted empty tank: Main.',by:'Demo'});
+ assert.equal(validInventory(next),true);assert.doesNotThrow(()=>attributeChange(next,previous,user,'now'));
+ const unsafe=structuredClone(previous);unsafe.tanks=unsafe.tanks.filter(t=>t.id!=='backup');unsafe.vials=[];unsafe.logs.unshift({text:'Delete occupied tank',by:'Demo'});
+ assert.throws(()=>attributeChange(unsafe,previous,user,'now'),/Move or use all vials/);
+ const orphan=structuredClone(next);delete orphan.vials[0].tankId;assert.equal(validInventory(orphan),false);
+ next.tanks=[];assert.equal(validInventory(next),false);
+});
