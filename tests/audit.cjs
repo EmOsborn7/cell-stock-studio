@@ -1,7 +1,7 @@
 // Copyright 2026 EmOsborn7 and contributors
 // SPDX-License-Identifier: Apache-2.0
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=fs.readFileSync(require('node:path').join(__dirname,'../dist/app.js'),'utf8').replace(/(?:reconcileDemoSlots\(\);)?render\(\);if\(!user\)login\(\);\s*$/,'');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../public/studio/app.js'),'utf8').replace(/startApp\(\);\s*$/,'');
 let checks=0;function ok(value,msg){assert.ok(value,msg);checks++}function eq(a,b,msg){assert.equal(a,b,msg);checks++}
 function harness(store=new Map()){
  const els=new Map(),events={};const el=id=>{if(!els.has(id))els.set(id,{value:'',innerHTML:'',textContent:'',style:{},dataset:{},open:false,addEventListener(){},showModal(){this.open=true},close(){this.open=false}});return els.get(id)};

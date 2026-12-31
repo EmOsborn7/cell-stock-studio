@@ -3,7 +3,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const elements=new Map();const element=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',open:false,addEventListener(){},showModal(){this.open=true},close(){this.open=false}});return elements.get(id)};
 const context=vm.createContext({console,Date,Set,Map,JSON,String,Number,Math,localStorage:{getItem(){return null},setItem(){}},sessionStorage:{getItem(){return 'QA'}},document:{body:{classList:{toggle(){}}},querySelector:element,querySelectorAll(){return []},addEventListener(){}},window:{addEventListener(){}},setTimeout(){},clearTimeout(){}});
-let source=fs.readFileSync(require('node:path').join(__dirname,'../dist/app.js'),'utf8').replace(/(?:reconcileDemoSlots\(\);)?render\(\);if\(!user\)login\(\);\s*$/,'');vm.runInContext(source,context);
+let source=fs.readFileSync(require('node:path').join(__dirname,'../public/studio/app.js'),'utf8').replace(/startApp\(\);\s*$/,'');vm.runInContext(source,context);
 const run=s=>vm.runInContext(s,context);
 run("render=()=>{};toast=()=>{};rack=4;box=7;selected.clear();selected.add(45);focusBatch='B040';selected.add(63);focusBatch='B041';selected.delete(45);focusBatch='B040';");
 assert.equal(run('currentBatch().id'),'B041','Remaining DEMO-C selection must override the deselected DEMO-B focus');

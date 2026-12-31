@@ -1,0 +1,50 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {DatabaseSync} from 'node:sqlite';
+import {allowedUser,emptyInventory,validInventory,attributeChange,SAVE_REVISION_SQL} from '../lib/inventory.mjs';
+
+const user={userId:'fictional-user',email:'member@example.test',displayName:'Demo Member'};
+test('lab membership fails closed and matches complete email addresses',()=>{
+ assert.equal(allowedUser(null,user.email),false);
+ assert.equal(allowedUser(user,''),false);
+ assert.equal(allowedUser({...user,email:'outsider@example.test'},user.email),false);
+ assert.equal(allowedUser(user,'other@example.test, MEMBER@example.test'),true);
+});
+test('shared lab starts empty and invalid or colliding vial positions are rejected',()=>{
+ const db=emptyInventory();assert.equal(validInventory(db),true);assert.equal(db.vials.length,0);
+ db.batches.push({id:'B001',line:'DEMO-A',p:'1',date:'2025-01-01',by:'Demo',color:'#b4dfca',quality:'Not yet assessed',notes:[],tests:[]});
+ db.vials.push({id:1,batch:'B001',rack:1,box:10,pos:80});assert.equal(validInventory(db),true);
+ db.vials.push({id:2,batch:'B001',rack:1,box:10,pos:80});assert.equal(validInventory(db),false);
+ db.vials.pop();db.vials[0].box=11;assert.equal(validInventory(db),false);
+ db.vials[0].box=10;db.batches[0].color='red; background:url(x)';assert.equal(validInventory(db),false);
+});
+test('server attributes changes and rejects rewritten history',()=>{
+ const before=emptyInventory(),next=emptyInventory();next.logs.push({text:'Added demo stock',by:'Impersonated',date:'fake'});
+ attributeChange(next,before,user,'2025-01-01T00:00:00Z');assert.equal(next.logs[0].by,user.displayName);assert.equal(next.logs[0].actorId,user.userId);
+ const changed=structuredClone(next);changed.logs.unshift({text:'Another change'});changed.logs[1].text='Altered history';
+ assert.throws(()=>attributeChange(changed,next,user,'now'),/history/);
+});
+test('atomic revision writes reject a stale client and preserve previous snapshots',()=>{
+ const sqlite=new DatabaseSync(':memory:');sqlite.exec(readFileSync(new URL('../drizzle/0000_last_forgotten_one.sql',import.meta.url),'utf8'));
+ const save=(revision,payload)=>sqlite.prepare(SAVE_REVISION_SQL).get(revision+1,payload,user.userId,user.displayName,'2025-01-01',revision);
+ assert.equal(save(0,'first').revision,1);assert.equal(save(0,'stale'),undefined);assert.equal(save(1,'second').revision,2);
+ assert.deepEqual(sqlite.prepare('SELECT payload FROM inventory_revisions ORDER BY revision').all().map(x=>x.payload),['first','second']);sqlite.close();
+});
+const clientSource=readFileSync(new URL('../public/studio/shared.js',import.meta.url),'utf8');
+function client(fetcher){const ctx=vm.createContext({window:{fetch:fetcher},console});vm.runInContext(clientSource,ctx);return vm.runInContext('new LabInventoryClient()',ctx);}
+test('shared client uses authenticated no-store requests and expected revision',async()=>{
+ const calls=[];const c=client(async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>({revision:calls.length,inventory:emptyInventory()})};});
+ await c.load();await c.save(emptyInventory());assert.equal(JSON.parse(calls[1].options.body).revision,1);assert.equal(calls[0].options.credentials,'same-origin');assert.equal(calls[0].options.cache,'no-store');assert.equal(calls[1].options.headers['X-Cell-Stock'],'1');
+});
+test('failed saves never advance the revision or fall back to browser storage',async()=>{
+ let calls=0;const c=client(async()=>++calls===1?{ok:true,json:async()=>({revision:3,inventory:emptyInventory()})}:{ok:false,status:409,json:async()=>({error:'Conflict'})});
+ await c.load();await assert.rejects(c.save(emptyInventory()),/Conflict/);assert.equal(c.revision,3);
+});
+test('PWA declares usable icons and does not cache private responses',()=>{
+ const manifest=JSON.parse(readFileSync(new URL('../public/manifest.webmanifest',import.meta.url)));
+ assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'/');
+ for(const icon of manifest.icons){const bytes=readFileSync(new URL('../public'+icon.src,import.meta.url));assert.equal(bytes.readUInt32BE(16),Number(icon.sizes.split('x')[0]));}
+ const sw=readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');assert.equal(/caches\.(open|put|match)/.test(sw),false);
+});
