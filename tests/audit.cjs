@@ -49,3 +49,13 @@ notes.run('addModal(false)');notes.fill({mode:'new',line:'QA',passage:'1',prepda
 const cleanup=harness();cleanup.run("db.batches.push({...batch('B024'),id:'B099',line:'Discard me',notes:[{text:'demo'}]});db.notes['Discard me']=[{text:'demo'}];db.vials.push({id:100,batch:'B099',rack:4,box:11,pos:0},{id:101,batch:'B024',rack:4,box:16,pos:0});reconcileDemoSlots()");
 eq(cleanup.run("batch('B099')"),undefined,'Out-of-layout demo batch discarded');eq(cleanup.run("stock('B024').length"),9,'Valid portion of shared batch retained');eq(cleanup.run("db.notes['Discard me']"),undefined,'Orphan demo notes discarded');eq((cleanup.run('rackView()').match(/class="minislot /g)||[]).length,10,'Rack displays exactly 10 positions');ok(cleanup.run('tankView()').includes('<strong>40</strong>'),'Tank shows 40 box positions');
 console.log(`Passed ${checks} audit regression checks.`);
+const tankQA=harness();
+// Tank identity is part of every position, including collision and move checks.
+tankQA.run("db=seed();db.tanks=[{id:'tank-1',name:'Main tank'},{id:'tank-2',name:'Backup tank'}];tankId='tank-1';rack=4;box=7;selected.clear()");
+tankQA.run("db.vials.push({id:999,batch:'B024',tankId:'tank-2',rack:4,box:7,pos:0})");
+eq(tankQA.run('here().length'),28,'Another tank does not occupy the current box');
+tankQA.run("tankId='tank-2'");eq(tankQA.run('here().length'),1,'Tank selection filters its box');
+tankQA.run("selected=new Set([0]);moveModal()");tankQA.fill({movetank:'tank-1',moverack:4,movebox:7,movepos:'A1'});tankQA.submit('moveform');ok(tankQA.el('#formerror').textContent.includes('occupied'),'Cross-tank move rejects occupied destination');
+tankQA.fill({movetank:'tank-1',moverack:4,movebox:7,movepos:'I9'});tankQA.submit('moveform');tankQA.el('#commitmove').onclick();eq(tankQA.run("db.vials.find(v=>v.id===999).tankId"),'tank-1','Cross-tank move changes tank identity');eq(tankQA.run('tankId'),'tank-1','Move opens its destination tank');
+tankQA.run("tankId='tank-2';addModal(false)");tankQA.fill({mode:'B024',addtankchoice:'tank-2',addrack:4,addbox:7,quantity:1,positions:'A1'});tankQA.submit('addform');ok(tankQA.el('#dialog').innerHTML.includes('Backup tank'),'Add preview identifies destination tank');tankQA.el('#commitadd').onclick();eq(tankQA.run('here().length'),1,'Same coordinates in a second tank remain available');
+console.log('Passed multi-tank isolation, collision, move, and stock-entry checks.');

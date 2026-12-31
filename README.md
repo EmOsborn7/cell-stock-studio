@@ -18,6 +18,10 @@ New labs start empty with the current four-rack, ten-box-per-rack layout and pla
 
 The bundled cell-line labels `DEMO-A` through `DEMO-D`, preparers, dates, observations, and stock locations are fictional. Do not upload real inventory exports or private lab notes to this repository.
 
+## Multiple tanks
+
+Use the Tank selector above the inventory to switch tanks, or **Add tank** to create an empty named tank. Each tank currently uses four racks × ten boxes × 9 × 9 positions. Stock entry and moves let you choose the destination tank; search covers the whole lab and includes tank names. Batch notes and quality flags remain shared when a preparation spans tanks. Existing stock records stay in the original tank. Custom layouts, tank deletion, and tank renaming are not implemented yet.
+
 ## Activity initials
 
 After signing in, choose **Activity initials** in the header or **Choose initials** on the labs dashboard. Your choice is saved to your account and used for future activity and notes across your labs. Changing initials does not change access or the stable actor ID, and earlier records retain their original attribution.

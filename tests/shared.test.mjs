@@ -48,3 +48,9 @@ test('PWA declares usable icons and does not cache private responses',()=>{
  for(const icon of manifest.icons){const bytes=readFileSync(new URL('../public'+icon.src,import.meta.url));assert.equal(bytes.readUInt32BE(16),Number(icon.sizes.split('x')[0]));}
  const sw=readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');assert.equal(/caches\.(open|put|match)/.test(sw),false);
 });
+test('tank identity separates identical positions and rejects unknown tanks',()=>{
+ const db=emptyInventory();db.tanks=[{id:'tank-1',name:'Main'},{id:'tank-2',name:'Backup'}];
+ db.batches.push({id:'B001',line:'DEMO-A',p:'1',date:'2025-01-01',by:'Demo',color:'#b4dfca',quality:'Not yet assessed',notes:[],tests:[]});
+ db.vials=[{id:1,batch:'B001',rack:1,box:1,pos:0},{id:2,batch:'B001',tankId:'tank-2',rack:1,box:1,pos:0}];
+ assert.equal(validInventory(db),true);db.vials[1].tankId='tank-1';assert.equal(validInventory(db),false);db.vials[1].tankId='unknown';assert.equal(validInventory(db),false);
+});
