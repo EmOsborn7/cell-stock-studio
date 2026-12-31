@@ -4,10 +4,17 @@ An Apache-2.0-licensed visual cell-stock inventory app for liquid-nitrogen stora
 
 [**Try the public demo**](https://cell-stock-studio-demo.emily-osborn71240.chatgpt.site/) — no account required; all sample inventory is fictional.
 
-## Two separate workspaces
+[**Create your private lab workspace**](https://cell-stock-studio-platform.emily-osborn71240.chatgpt.site/) — sign in with ChatGPT, create a lab, and invite your team.
 
-- **Lab workspace (`/`):** ChatGPT sign-in, server-enforced email allowlist, and shared D1 inventory. It starts empty. Inventory is never stored in browser local storage or committed to GitHub.
-- **Demo (`/demo`, or the standalone static preview):** fictional records, browser-local edits, and an initials picker. Demo edits never write to the lab database. A private Site also restricts its demo route; the public demo above runs on a separate static deployment.
+## Private lab workspaces
+
+Each signed-in person sees only the labs they belong to. Lab owners create invitations and remove members. Editors can update stocks; view-only members can browse and export the inventory. Every inventory read and write checks membership on the server, and revision history is scoped to its lab.
+
+From **Your labs**, create a lab or join with a code. In a lab, open **Members & invites**, enter the recipient’s ChatGPT account email, choose their role, and create an invitation. Copy and send the link or code yourself; the app does not send email. Invitations work once, are bound to that email, expire after seven days, and can be revoked. Creating a replacement invalidates the previous pending invitation for that email in that lab.
+
+New labs start empty with the current four-rack, ten-box-per-rack layout and placeholder 9 × 9 boxes. Custom tank layouts, ownership transfer, and lab deletion are not yet implemented. An account can own up to ten labs; a lab can have up to fifty active invitations.
+
+**The demo is separate:** `/demo` and the standalone public demo contain fictional records and browser-local edits. Demo changes never write to a lab database. Existing single-lab installations remain independent; there is no automatic inventory migration into the multi-lab platform.
 
 The bundled cell-line labels `DEMO-A` through `DEMO-D`, preparers, dates, observations, and stock locations are fictional. Do not upload real inventory exports or private lab notes to this repository.
 
@@ -29,7 +36,7 @@ Open `http://127.0.0.1:8080`. This demo is device-local; installation does not t
 
 ## Build the public demo
 
-Run `npm run build:demo` to create `dist/demo`, or pass an absolute destination to `node scripts/build-demo.mjs`. The output contains only static assets, uses guest entry, and has no shared API client or database binding. Host it separately from a private lab workspace.
+Run `npm run build:demo` to create `dist/demo`, or pass an absolute destination to `node scripts/build-demo.mjs`. The output contains only static assets, uses guest entry, and has no shared API client or database binding. Host it separately from inventory databases. Set `CELL_STOCK_PLATFORM_URL` at build time to change the public demo’s Create your lab link.
 
 ## Develop the shared app
 
@@ -40,22 +47,23 @@ npm ci
 cp .dev.vars.example .dev.vars
 npm run build
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_last_forgotten_one.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_lean_satana.sql
 npm run dev
 ```
 
-Local preview supplies a simulated ChatGPT account, `seedy@sites.test`. This mock is limited to loopback development and is absent from production. The local `.dev.vars` allowlist is only for that simulated account.
+Local preview supplies a simulated ChatGPT account, `seedy@sites.test`. This mock is limited to loopback development and is absent from production. The multi-lab platform needs no email allowlist; the database stores lab memberships.
 
 Run `npm test` for inventory regressions, access checks, atomic-write tests, and installable-app checks. Run `npx tsc --noEmit` and `npm run build` for the typed server and production bundle.
 
-## Private deployment
+## Platform deployment
 
-Deploy through Sites, retaining its authentication integration and an invite-only audience. Register your own Site identity in `.openai/hosting.json`; the public repository contains no lab deployment identity. Declare `"d1": "DB"`; schema migrations are in `drizzle/` and are applied during publication.
+Deploy through Sites, preserving its authentication integration. Register your own Site identity in `.openai/hosting.json`; no private lab deployment identity is included in this repository. Declare `"d1": "DB"`; schema migrations in `drizzle/` are applied during publication.
 
-Configure the server-only `LAB_ALLOWED_EMAILS` environment variable with a comma-separated list of invited ChatGPT account emails. Missing configuration denies access. Keep the Site's visitor grants and this application allowlist aligned when adding or removing members. Site invitation emails use the hosting platform; the app does not independently send invitations.
+The multi-lab platform uses a public Site audience so people can reach the homepage, sign in, create labs, and redeem invitations. Inventory routes and APIs still require authenticated lab membership. Invitation links keep their code in the URL fragment; only a hash is stored in the database. Notes, invitations, memberships, and inventory are never committed to GitHub.
 
-Do not put private emails or credentials in tracked configuration. Never expose a Worker directly with client-supplied identity headers: this backend relies on Sites dispatch to authenticate and supply trusted identity.
+The optional server-only `LAB_ALLOWED_EMAILS` variable enables the previous single-lab interface and its separate legacy inventory endpoint. Keep the hosting audience invite-only on those legacy installations. Leave this variable unset on a new multi-lab platform. Existing lab data is not moved automatically.
 
-Keep public demos and private labs on separate deployments/data stores. Both can receive the same source-code updates; GitHub commits do not deploy to Sites automatically. Publish the corresponding build through the Sites workflow.
+Never expose a Worker directly with client-supplied identity headers: this backend relies on Sites dispatch to authenticate and supply trusted identity. Keep public demo deployments separate from production inventory databases. Both can receive the same source-code updates; GitHub commits do not deploy to Sites automatically.
 
 ## Shared editing and history
 

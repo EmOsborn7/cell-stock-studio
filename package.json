@@ -12,7 +12,7 @@
     "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
-    "test": "node --check public/studio/app.js && node --check public/studio/install.js && node --check public/sw.js && node tests/audit.cjs && node tests/selection.cjs && node --test tests/shared.test.mjs",
+    "test": "node --check public/studio/app.js && node --check public/studio/install.js && node --check public/sw.js && node tests/audit.cjs && node tests/selection.cjs && node --test tests/shared.test.mjs tests/workspaces.test.mjs",
     "demo": "python3 -m http.server 8080 --bind 127.0.0.1 --directory public/studio",
     "build:demo": "node scripts/build-demo.mjs"
   },

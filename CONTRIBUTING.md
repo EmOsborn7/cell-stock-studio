@@ -11,4 +11,4 @@ Do not include real inventory exports, private lab notes, credentials, or deploy
 
 Intentional contributions are submitted under the project's Apache-2.0 license, as described in section 5 of LICENSE. No copyright assignment is requested.
 
-The fictional demo uses browser storage. The private lab workspace uses ChatGPT authentication, an email allowlist, shared D1 storage, and revision checks. Use simulated identities and local data for tests. Backup/restore improvements remain welcome.
+The fictional demo uses browser storage. The private lab workspace uses ChatGPT authentication, server-enforced lab membership, shared D1 storage, and scoped revision checks. Use simulated identities and local data for tests. Backup/restore improvements remain welcome.

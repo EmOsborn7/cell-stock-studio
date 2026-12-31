@@ -1,9 +1,9 @@
 // Copyright 2026 EmOsborn7 and contributors
 // SPDX-License-Identifier: Apache-2.0
 class LabInventoryClient {
-  constructor(fetcher = window.fetch.bind(window)) { this.fetcher=fetcher; this.revision=null; }
+  constructor(fetcher = window.fetch.bind(window),labId=null) { this.fetcher=fetcher; this.revision=null; this.endpoint=labId?'/api/labs/'+encodeURIComponent(labId)+'/inventory':'/api/inventory'; }
   async request(method,body) {
-    const response=await this.fetcher('/api/inventory',{
+    const response=await this.fetcher(this.endpoint,{
       method,credentials:'same-origin',cache:'no-store',redirect:'error',
       headers:{'Content-Type':'application/json','X-Cell-Stock':'1'},
       ...(body?{body:JSON.stringify(body)}:{})

@@ -13,3 +13,7 @@
 .prepmeta p{margin:10px 0;overflow-wrap:anywhere}.prepmeta strong{color:#5d7569;font-size:11px;font-weight:600}.batchpanel .sectionlabel{gap:10px;flex-wrap:wrap}.batchpanel .sectionlabel .textlink{font-size:10px}
 
 [hidden]{display:none!important}.install-steps{padding-left:1.3rem;line-height:1.65}.install-steps li{margin-bottom:12px}#install-dialog{max-width:540px}#install-dialog .formhint{line-height:1.6}
+
+.public-demo-link{display:block;color:#197e77;text-decoration:none;font-weight:600;padding:14px 18px;font-size:14px}.public-demo-link:hover{text-decoration:underline}
+
+.demo-create{margin:8px 12px;border:1px solid #afcfbd;background:#e4f2e9;border-radius:9px;text-align:center;padding:12px!important}

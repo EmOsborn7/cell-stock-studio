@@ -1,2 +1,3 @@
-# Loopback preview only. Production values belong in server environment settings.
-LAB_ALLOWED_EMAILS=seedy@sites.test
+# Multi-lab mode uses ChatGPT sign-in and database membership; no email allowlist is required.
+# Optional legacy single-lab mode, only for an existing private installation:
+# LAB_ALLOWED_EMAILS=seedy@sites.test
