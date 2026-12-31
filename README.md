@@ -2,10 +2,12 @@
 
 An Apache-2.0-licensed visual cell-stock inventory app for liquid-nitrogen storage. Explore a tank, four racks with ten box positions each, and placeholder 9 × 9 cryobox grids.
 
+[**Try the public demo**](https://cell-stock-studio-demo.emily-osborn71240.chatgpt.site/) — no account required; all sample inventory is fictional.
+
 ## Two separate workspaces
 
 - **Lab workspace (`/`):** ChatGPT sign-in, server-enforced email allowlist, and shared D1 inventory. It starts empty. Inventory is never stored in browser local storage or committed to GitHub.
-- **Demo (`/demo`, or the standalone static preview):** fictional records, browser-local edits, and an initials picker. Demo edits never write to the lab database. A private Site also restricts its demo route; publishing a public demo requires a separate public deployment.
+- **Demo (`/demo`, or the standalone static preview):** fictional records, browser-local edits, and an initials picker. Demo edits never write to the lab database. A private Site also restricts its demo route; the public demo above runs on a separate static deployment.
 
 The bundled cell-line labels `DEMO-A` through `DEMO-D`, preparers, dates, observations, and stock locations are fictional. Do not upload real inventory exports or private lab notes to this repository.
 
@@ -24,6 +26,10 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory public/studio
 ```
 
 Open `http://127.0.0.1:8080`. This demo is device-local; installation does not turn it into shared storage.
+
+## Build the public demo
+
+Run `npm run build:demo` to create `dist/demo`, or pass an absolute destination to `node scripts/build-demo.mjs`. The output contains only static assets, uses guest entry, and has no shared API client or database binding. Host it separately from a private lab workspace.
 
 ## Develop the shared app
 

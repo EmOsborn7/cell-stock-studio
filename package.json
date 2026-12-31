@@ -13,7 +13,8 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
     "test": "node --check public/studio/app.js && node --check public/studio/install.js && node --check public/sw.js && node tests/audit.cjs && node tests/selection.cjs && node --test tests/shared.test.mjs",
-    "demo": "python3 -m http.server 8080 --bind 127.0.0.1 --directory public/studio"
+    "demo": "python3 -m http.server 8080 --bind 127.0.0.1 --directory public/studio",
+    "build:demo": "node scripts/build-demo.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
