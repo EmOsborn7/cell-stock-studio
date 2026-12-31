@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
+import {saveInitials} from '../lib/profiles.mjs';
 import * as ws from '../lib/workspaces.mjs';
 import {emptyInventory} from '../lib/inventory.mjs';
 
@@ -11,7 +12,7 @@ const carol={userId:'carol',email:'carol@example.test',displayName:'Demo Carol'}
 const now='2025-01-01T00:00:00.000Z';
 function database(){
  const sqlite=new DatabaseSync(':memory:');sqlite.exec('PRAGMA foreign_keys=ON');
- for(const migration of ['0000_last_forgotten_one.sql','0001_lean_satana.sql'])sqlite.exec(readFileSync(new URL('../drizzle/'+migration,import.meta.url),'utf8'));
+ for(const migration of ['0000_last_forgotten_one.sql','0001_lean_satana.sql','0002_volatile_puff_adder.sql'])sqlite.exec(readFileSync(new URL('../drizzle/'+migration,import.meta.url),'utf8'));
  const db={sqlite,prepare(sql){return {bind(...args){return statement(sql,args);},...statement(sql,[])}} ,async batch(statements){sqlite.exec('BEGIN');try{const out=statements.map(s=>s.execute());sqlite.exec('COMMIT');return out;}catch(error){sqlite.exec('ROLLBACK');throw error;}}};
  function statement(sql,args){return {async first(){const row=sqlite.prepare(sql).get(...args);return row?{...row}:null;},async all(){return {results:sqlite.prepare(sql).all(...args).map(r=>({...r}))};},async run(){return sqlite.prepare(sql).run(...args);},execute(){return {results:sqlite.prepare(sql).all(...args).map(r=>({...r}))};}};}
  return db;
@@ -91,4 +92,18 @@ test('the atomic inventory write rechecks membership after earlier authorization
  const prepare=db.prepare.bind(db);db.prepare=sql=>{if(sql===ws.SAVE_LAB_SQL)db.sqlite.prepare('DELETE FROM lab_members WHERE lab_id=? AND user_id=?').run(lab.id,bob.userId);return prepare(sql);};
  await status(ws.saveState(db,bob,lab.id,{revision:0,inventory:change()},now),403);
  assert.equal((await ws.getState(db,alice,lab.id)).revision,0);
+});
+
+test('activity initials persist per account without changing ownership or old history',async()=>{
+ const db=database(),lab=await ws.createLab(db,alice,'Demo Initials Lab',now);
+ await ws.saveState(db,alice,lab.id,{revision:0,inventory:change()},now);
+ await saveInitials(db,alice,'EA');
+ assert.equal(db.sqlite.prepare('SELECT initials FROM user_profiles WHERE user_id=?').get(alice.userId).initials,'EA');
+ assert.equal((await ws.memberList(db,alice,lab.id))[0].display_name,'EA');
+ assert.equal((await ws.membership(db,alice,lab.id)).role,'owner');
+ assert.equal((await ws.getState(db,alice,lab.id)).inventory.logs[0].by,alice.displayName);
+ await ws.saveState(db,{...alice,displayName:'EA'},lab.id,{revision:1,inventory:change((await ws.getState(db,alice,lab.id)).inventory)},now);
+ const latest=(await ws.getState(db,alice,lab.id)).inventory.logs[0];assert.equal(latest.by,'EA');assert.equal(latest.actorId,alice.userId);
+ await assert.rejects(saveInitials(db,bob,'<script>'),e=>e.status===400);
+ assert.equal(db.sqlite.prepare('SELECT initials FROM user_profiles WHERE user_id=?').get(bob.userId),undefined);
 });

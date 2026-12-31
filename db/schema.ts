@@ -26,3 +26,7 @@ export const labInvitations = sqliteTable("lab_invitations", {
   status:text("status").notNull(),createdBy:text("created_by").notNull(),createdAt:text("created_at").notNull(),
   expiresAt:text("expires_at").notNull(),acceptedBy:text("accepted_by"),acceptedAt:text("accepted_at"),
 },table=>[uniqueIndex("invitations_token_idx").on(table.tokenHash),index("invitations_lab_idx").on(table.labId)]);
+
+export const userProfiles = sqliteTable("user_profiles", {
+  userId:text("user_id").primaryKey(), initials:text("initials").notNull(),
+});

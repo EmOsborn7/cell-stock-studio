@@ -1,7 +1,9 @@
+import { env } from "cloudflare:workers";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 export type ChatGPTUser = {
+  initials?: string;
   userId: string;
   displayName: string;
   email: string;
@@ -31,9 +33,11 @@ export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
       ? safeDecodeURIComponent(encodedFullName)
       : null;
 
+  const profile=await env.DB.prepare("SELECT initials FROM user_profiles WHERE user_id=?").bind(userId).first<{initials:string}>();
   return {
+    initials:profile?.initials,
     userId,
-    displayName: fullName ?? email,
+    displayName: profile?.initials ?? fullName ?? email,
     email,
     fullName,
   };

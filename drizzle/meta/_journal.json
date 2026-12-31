@@ -15,6 +15,13 @@
       "when": 1798739136079,
       "tag": "0001_lean_satana",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798740714617,
+      "tag": "0002_volatile_puff_adder",
+      "breakpoints": true
     }
   ]
 }

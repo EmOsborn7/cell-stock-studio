@@ -133,7 +133,7 @@ $('#dialog').addEventListener('cancel',e=>{if(!user)e.preventDefault();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dialog').open&&selected.size){selected.clear();render();}});
 
 function labAccount(){
-  modal(`<div class="eyebrow">PRIVATE LAB WORKSPACE</div><h2>Signed in with ChatGPT</h2><p>${esc(user)}</p><p>${LAB_ID?`You are a member of ${esc(window.CELL_STOCK_CONFIG.labName)}. <a href="/labs/${encodeURIComponent(LAB_ID)}/members">Members and invitations</a> · <a href="/">My labs</a>`:'Only invited accounts can access this inventory. Contact the workspace owner to add or remove a lab member.'}</p><p>On a shared computer, sign out when you're finished so changes are attributed to the right person.</p><div class="modalactions"><button class="btn" data-close>Close</button><a class="btn primary" href="/signout-with-chatgpt?return_to=%2F" target="_top">Sign out</a></div>`);
+  modal(`<div class="eyebrow">PRIVATE LAB WORKSPACE</div><h2>Signed in with ChatGPT</h2><p><a href="/profile">Change activity initials</a></p><p>${esc(user)}</p><p>${LAB_ID?`You are a member of ${esc(window.CELL_STOCK_CONFIG.labName)}. <a href="/labs/${encodeURIComponent(LAB_ID)}/members">Members and invitations</a> · <a href="/">My labs</a>`:'Only invited accounts can access this inventory. Contact the workspace owner to add or remove a lab member.'}</p><p>On a shared computer, sign out when you're finished so changes are attributed to the right person.</p><div class="modalactions"><button class="btn" data-close>Close</button><a class="btn primary" href="/signout-with-chatgpt?return_to=%2F" target="_top">Sign out</a></div>`);
 }
 async function persistShared(){
   if(sharedBusy)return;

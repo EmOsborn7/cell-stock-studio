@@ -18,6 +18,10 @@ New labs start empty with the current four-rack, ten-box-per-rack layout and pla
 
 The bundled cell-line labels `DEMO-A` through `DEMO-D`, preparers, dates, observations, and stock locations are fictional. Do not upload real inventory exports or private lab notes to this repository.
 
+## Activity initials
+
+After signing in, choose **Activity initials** in the header or **Choose initials** on the labs dashboard. Your choice is saved to your account and used for future activity and notes across your labs. Changing initials does not change access or the stable actor ID, and earlier records retain their original attribution.
+
 ## Install the app
 
 Open a deployed HTTPS app in a supported browser and choose **Install app** in its sidebar. Chrome/Edge can offer an install prompt; Safari on Mac supports **File → Add to Dock**. Browser support varies. The installed app uses its own icon and window.

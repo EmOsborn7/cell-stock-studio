@@ -14,6 +14,9 @@
     const copy=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('p');name.textContent=title;detail.textContent=description;copy.append(name,detail);el.append(copy);if(action)el.append(action);return el;
   }
   function button(label,onclick){const b=document.createElement('button');b.type='button';b.className='button small';b.textContent=label;b.onclick=onclick;return b;}
+  if(page==='profile'){
+    $('initials-form').onsubmit=async event=>{event.preventDefault();const b=event.submitter;b.disabled=true;try{await request('/api/profile','POST',{initials:$('activity-initials').value.trim()});$('initials-status').textContent='Initials saved. Future activity will use these initials.';}catch(error){$('initials-status').textContent=error.message;}finally{b.disabled=false;}};
+  }
   if(page==='dashboard'){
     $('create-lab').onsubmit=async event=>{
       event.preventDefault();const submit=event.submitter;submit.disabled=true;$('create-error').textContent='';
