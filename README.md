@@ -20,7 +20,7 @@ The bundled cell-line labels `DEMO-A` through `DEMO-D`, preparers, dates, observ
 
 ## Multiple tanks
 
-Use the Tank selector above the inventory to switch tanks, or **Add tank** to create an empty named tank. Each tank currently uses four racks × ten boxes × 9 × 9 positions. Stock entry and moves let you choose the destination tank; search covers the whole lab and includes tank names. Batch notes and quality flags remain shared when a preparation spans tanks. Existing stock records stay in the original tank. Custom layouts, tank deletion, and tank renaming are not implemented yet.
+Use the Tank selector above the inventory to switch tanks, or **Add tank** to create an empty named tank. New tanks can use 1–32 racks, 1–32 boxes per rack, and 1–26 rows and columns per box. Defaults remain four racks × ten boxes × 9 × 9 positions. Existing layouts cannot be resized. Stock entry and moves let you choose the destination tank; search covers the whole lab and includes tank names. Batch notes and quality flags remain shared when a preparation spans tanks. Existing stock records stay in the original tank. Tank deletion and renaming are not implemented yet. Tank artwork is illustrative; numbered controls match each layout.
 
 ## Activity initials
 

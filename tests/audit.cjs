@@ -28,7 +28,7 @@ run("view='box';rack=4;box=7;selected.clear();addModal(false)");fill({mode:'B024
 // Undo preserves both the original event and its reversal.
 el('#undo').onclick();eq(run("stock('B024').length"),9,'Undo restored stock count');ok(run("db.logs.some(l=>l.text.startsWith('Added'))"),'Add event retained');ok(run("db.logs[0].text.startsWith('Undid:')"),'Undo event retained');
 run('addModal(false)');fill({mode:'B024',addrack:4,addbox:7,quantity:1,positions:'A1'});submit('addform');ok(el('#formerror').textContent.includes('occupied'),'Occupied add rejected');
-run('addModal(false)');fill({mode:'B024',addrack:4,addbox:11,quantity:1,positions:''});submit('addform');ok(el('#formerror').textContent.includes('box 1–10'),'Out-of-range box rejected');
+run('addModal(false)');fill({mode:'B024',addrack:4,addbox:11,quantity:1,positions:''});submit('addform');ok(el('#formerror').textContent.includes('within this tank'),'Out-of-range box rejected');
 // New preparations retain explicit health-history/source/medium metadata.
 run('addModal(false)');fill({mode:'new',line:'QA LINE',passage:'8',prepdate:'2026-12-29',preparedby:'QA',cells:'Unknown',color:'#b4dfca',overgrowth:'Yes',source:'B024',sourcedetails:'',freezingmedium:'Example medium',addrack:4,addbox:9,quantity:1,positions:'I9'});submit('addform');el('#commitadd').onclick();eq(run("batch('B042').overgrowth"),'Yes','Overgrowth saved');eq(run("batch('B042').source"),'B024','Parent saved');eq(run("batch('B042').freezingMedium"),'Example medium','Freezing medium saved');
 // Move boundary positions and protect occupied destinations.
@@ -59,3 +59,12 @@ tankQA.run("selected=new Set([0]);moveModal()");tankQA.fill({movetank:'tank-1',m
 tankQA.fill({movetank:'tank-1',moverack:4,movebox:7,movepos:'I9'});tankQA.submit('moveform');tankQA.el('#commitmove').onclick();eq(tankQA.run("db.vials.find(v=>v.id===999).tankId"),'tank-1','Cross-tank move changes tank identity');eq(tankQA.run('tankId'),'tank-1','Move opens its destination tank');
 tankQA.run("tankId='tank-2';addModal(false)");tankQA.fill({mode:'B024',addtankchoice:'tank-2',addrack:4,addbox:7,quantity:1,positions:'A1'});tankQA.submit('addform');ok(tankQA.el('#dialog').innerHTML.includes('Backup tank'),'Add preview identifies destination tank');tankQA.el('#commitadd').onclick();eq(tankQA.run('here().length'),1,'Same coordinates in a second tank remain available');
 console.log('Passed multi-tank isolation, collision, move, and stock-entry checks.');
+
+// A rectangular box and a larger rack layout use destination coordinates.
+tankQA.run("db=seed();db.tanks=[{id:'tank-1',name:'Main'},{id:'tank-2',name:'Custom',racks:6,boxes:12,rows:8,cols:12}];tankId='tank-2';rack=6;box=12;selected.clear()");
+eq(tankQA.run("parsePositions('H12')[0]"),95,'Rectangular coordinates use configured columns');
+assert.throws(()=>tankQA.run("parsePositions('I1')"),/H12/);assert.throws(()=>tankQA.run("parsePositions('H13')"),/H12/);
+ok(tankQA.run('boxView()').includes('8 × 12 grid'),'Grid label matches layout');
+tankQA.run('addModal(false)');tankQA.fill({mode:'B024',addtankchoice:'tank-2',addrack:6,addbox:12,quantity:1,positions:'H12'});tankQA.submit('addform');ok(tankQA.el('#dialog').innerHTML.includes('H12'),'Custom position preview');tankQA.el('#commitadd').onclick();eq(tankQA.run('here()[0].pos'),95,'Custom placement persisted');
+tankQA.run('selected=new Set([95]);moveModal()');tankQA.fill({movetank:'tank-1',moverack:4,movebox:7,movepos:'I9'});tankQA.submit('moveform');tankQA.el('#commitmove').onclick();eq(tankQA.run('here().find(v=>v.pos===80).tankId'),'tank-1','Moves translate destination coordinates');
+console.log('Passed custom layout and rectangular-grid checks.');

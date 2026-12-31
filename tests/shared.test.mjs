@@ -54,3 +54,11 @@ test('tank identity separates identical positions and rejects unknown tanks',()=
  db.vials=[{id:1,batch:'B001',rack:1,box:1,pos:0},{id:2,batch:'B001',tankId:'tank-2',rack:1,box:1,pos:0}];
  assert.equal(validInventory(db),true);db.vials[1].tankId='tank-1';assert.equal(validInventory(db),false);db.vials[1].tankId='unknown';assert.equal(validInventory(db),false);
 });
+
+test('custom tank layouts validate configured boundaries and protect old layouts',()=>{
+ const db=emptyInventory();db.tanks=[{id:'tank-1',name:'Main'},{id:'custom',name:'Custom',racks:6,boxes:12,rows:8,cols:12}];
+ db.batches=[{id:'B001',line:'DEMO-A',p:'1',date:'2025-01-01',by:'Demo',color:'#b4dfca',quality:'Not yet assessed',notes:[],tests:[]}];
+ db.vials=[{id:1,batch:'B001',tankId:'custom',rack:6,box:12,pos:95}];assert.equal(validInventory(db),true);
+ db.vials[0].pos=96;assert.equal(validInventory(db),false);db.vials[0].pos=95;db.vials[0].rack=7;assert.equal(validInventory(db),false);
+ db.vials[0].rack=6;const next=structuredClone(db);next.tanks[1].cols=13;next.logs.unshift({text:'Change layout',by:'Demo'});assert.throws(()=>attributeChange(next,db,user,'now'),/layouts/);
+});

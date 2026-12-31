@@ -18,3 +18,5 @@
 
 .demo-create{margin:8px 12px;border:1px solid #afcfbd;background:#e4f2e9;border-radius:9px;text-align:center;padding:12px!important}
 .tank-selector{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}.tank-selector label{font-weight:650;font-size:14px}.tank-selector select{border:1px solid #bfd4c6;border-radius:8px;padding:9px 12px;background:#fff;color:var(--ink);max-width:300px}.tank-selector>span{font-size:13px;color:var(--muted)}
+
+.rackchips,.tabs{flex-wrap:wrap}.boxcanvas{overflow-x:auto}
